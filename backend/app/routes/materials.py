@@ -24,8 +24,8 @@ def list_materials(
     max_service_temp_min: Optional[float] = Query(None),
     transparency: Optional[str] = Query(None),
     chemical_resistance: Optional[str] = Query(None),
-    skip: int = 0,
-    limit: int = 50,
+    skip: int = Query(0, ge=0),
+    limit: int = Query(200, ge=1, le=500),
     db: Session = Depends(get_db),
 ):
     query = db.query(Material)
