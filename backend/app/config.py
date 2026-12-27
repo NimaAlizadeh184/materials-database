@@ -6,6 +6,8 @@ class Settings(BaseSettings):
     anthropic_api_key: str = ""
     debug: bool = False
     allowed_origins: str = ""  # extra websites allowed to call this API, comma-separated
+    chat_daily_limit_per_visitor: int = 15
+    chat_daily_limit_total: int = 50
 
     class Config:
         env_file = ".env"

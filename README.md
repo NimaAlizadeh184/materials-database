@@ -51,6 +51,8 @@ Then open http://localhost:3000. The materials are added to the database automat
 
 The AI chat also needs an Anthropic API key, set as `ANTHROPIC_API_KEY` in `backend/.env`. Using it costs money; everything else works without it.
 
+To keep costs down, the chat answers at most 15 questions a day per visitor and 50 a day in total. Change these with `CHAT_DAILY_LIMIT_PER_VISITOR` and `CHAT_DAILY_LIMIT_TOTAL`.
+
 ## Adding a material
 
 Add an entry to `seed.py` (polymers), `seed_metals.py` or `seed_ceramics.py` in `backend/app/`, then restart the API. New names are added; existing entries are never changed.

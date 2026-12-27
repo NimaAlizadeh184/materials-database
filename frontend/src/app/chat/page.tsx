@@ -1,7 +1,8 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
-import { chatWithAI } from '@/lib/api'
+import { chatWithAI, ChatLimitError } from '@/lib/api'
+import ChatMarkdown from '@/components/ChatMarkdown'
 import Link from 'next/link'
 import { Send } from 'lucide-react'
 
@@ -45,8 +46,9 @@ export default function ChatPage() {
         showReply()
       })
       showReply(ids)
-    } catch {
-      setMessages(prev => [...prev, { role: 'assistant', text: 'Sorry, something went wrong. Please try again.' }])
+    } catch (e) {
+      const text = e instanceof ChatLimitError ? e.message : 'Sorry, something went wrong. Please try again.'
+      setMessages(prev => [...prev, { role: 'assistant', text }])
     } finally {
       setLoading(false)
     }
@@ -84,7 +86,7 @@ export default function ChatPage() {
                 ? 'bg-brand-600 text-white'
                 : 'bg-gray-100 text-gray-900'
             }`}>
-              <p className="whitespace-pre-wrap">{m.text}</p>
+              {m.role === 'user' ? <p className="whitespace-pre-wrap">{m.text}</p> : <ChatMarkdown text={m.text} />}
               {m.suggestedIds && m.suggestedIds.length > 0 && (
                 <div className="mt-2 flex flex-wrap gap-2">
                   {m.suggestedIds.map(id => (
@@ -125,6 +127,7 @@ export default function ChatPage() {
           value={input}
           onChange={e => setInput(e.target.value)}
           placeholder="Ask about a material…"
+          maxLength={1000}
           className="flex-1 border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent"
         />
         <button

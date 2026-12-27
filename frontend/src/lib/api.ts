@@ -83,6 +83,9 @@ type ChatEvent =
   | { type: 'done'; suggested_material_ids: number[] }
   | { type: 'error' }
 
+/** The chat's daily question limit was reached. The message is safe to show to the visitor. */
+export class ChatLimitError extends Error {}
+
 /** Ask the AI. `onText` is called with each new piece of the reply as it is written. */
 export async function chatWithAI(message: string, onText: (piece: string) => void): Promise<number[]> {
   const res = await fetch(`${BASE}/ai/chat/stream`, {
@@ -90,6 +93,7 @@ export async function chatWithAI(message: string, onText: (piece: string) => voi
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ message }),
   })
+  if (res.status === 429) throw new ChatLimitError((await res.json()).detail)
   if (!res.ok || !res.body) throw new Error('Failed to get AI response')
 
   const reader = res.body.getReader()
