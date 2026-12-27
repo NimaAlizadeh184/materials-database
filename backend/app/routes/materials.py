@@ -14,6 +14,7 @@ router = APIRouter(prefix="/materials", tags=["materials"])
 @router.get("/", response_model=list[MaterialListItem])
 def list_materials(
     search: Optional[str] = Query(None),
+    family: Optional[str] = Query(None),
     category: Optional[str] = Query(None),
     tg_min: Optional[float] = Query(None),
     tg_max: Optional[float] = Query(None),
@@ -43,6 +44,8 @@ def list_materials(
         )
 
     filters = []
+    if family:
+        filters.append(Material.family == family)
     if category:
         filters.append(Material.category == category)
     if tg_min is not None:
@@ -67,7 +70,7 @@ def list_materials(
     if filters:
         query = query.filter(and_(*filters))
 
-    return query.offset(skip).limit(limit).all()
+    return query.order_by(Material.id).offset(skip).limit(limit).all()
 
 
 @router.get("/{material_id}", response_model=MaterialDetail)

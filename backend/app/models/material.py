@@ -1,5 +1,4 @@
 from sqlalchemy import Column, Float, Integer, String, Text
-from sqlalchemy.dialects.postgresql import ARRAY
 
 from app.database import Base
 
@@ -10,18 +9,26 @@ class Material(Base):
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String, nullable=False, index=True)
     abbreviation = Column(String, index=True)
-    category = Column(String, index=True)           # e.g. thermoplastic, thermoset, elastomer
+    family = Column(String, index=True)             # polymer / metal / ceramic
+    category = Column(String, index=True)           # e.g. thermoplastic, stainless steel, carbide
     cas_number = Column(String)
     description = Column(Text)
 
     # Thermal properties
     glass_transition_temp = Column(Float)           # Tg °C
-    melting_temp = Column(Float)                    # Tm °C
+    melting_temp = Column(Float)                    # Tm °C (solidus for alloys)
     max_service_temp = Column(Float)                # °C
     min_service_temp = Column(Float)                # °C
+    thermal_conductivity = Column(Float)            # W/m·K
+    thermal_expansion = Column(Float)               # µm/m·K
 
     # Mechanical properties
     tensile_strength = Column(Float)                # MPa
+    yield_strength = Column(Float)                  # MPa
+    flexural_strength = Column(Float)               # MPa
+    compressive_strength = Column(Float)            # MPa
+    hardness_vickers = Column(Float)                # HV
+    fracture_toughness = Column(Float)              # MPa·m½
     elongation_at_break = Column(Float)             # %
     youngs_modulus = Column(Float)                  # GPa
     flexural_modulus = Column(Float)                # GPa

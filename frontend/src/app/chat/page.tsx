@@ -12,10 +12,10 @@ interface Message {
 }
 
 const SUGGESTIONS = [
-  'What polymer is best for food contact at high temperatures?',
+  'What material is best for food contact at high temperatures?',
   'Compare PEEK and PPS for chemical resistance',
-  'Which polymers are transparent and UV resistant?',
-  'I need a flexible polymer for medical tubing, what do you recommend?',
+  'Aluminum 6061 or titanium for a lightweight bracket?',
+  'Which ceramic handles sudden temperature changes best?',
 ]
 
 export default function ChatPage() {
@@ -33,13 +33,18 @@ export default function ChatPage() {
     setMessages(prev => [...prev, { role: 'user', text }])
     setInput('')
     setLoading(true)
+    let reply = ''
+    const showReply = (suggestedIds?: number[]) =>
+      setMessages(prev => {
+        const earlier = prev[prev.length - 1]?.role === 'assistant' ? prev.slice(0, -1) : prev
+        return [...earlier, { role: 'assistant', text: reply, suggestedIds }]
+      })
     try {
-      const res = await chatWithAI(text)
-      setMessages(prev => [...prev, {
-        role: 'assistant',
-        text: res.reply,
-        suggestedIds: res.suggested_material_ids,
-      }])
+      const ids = await chatWithAI(text, piece => {
+        reply += piece
+        showReply()
+      })
+      showReply(ids)
     } catch {
       setMessages(prev => [...prev, { role: 'assistant', text: 'Sorry, something went wrong. Please try again.' }])
     } finally {
@@ -51,7 +56,7 @@ export default function ChatPage() {
     <div className="max-w-3xl mx-auto flex flex-col h-[calc(100vh-120px)]">
       <h1 className="text-2xl font-bold text-gray-900 mb-2">AI Materials Assistant</h1>
       <p className="text-sm text-gray-500 mb-4">
-        Ask anything about polymer materials — selection, comparison, applications, properties.
+        Ask anything about polymers, metals and ceramics — selection, comparison, applications, properties.
       </p>
 
       <div className="flex-1 overflow-y-auto bg-white rounded-xl border border-gray-200 shadow-sm p-6 flex flex-col gap-4">
@@ -97,7 +102,7 @@ export default function ChatPage() {
           </div>
         ))}
 
-        {loading && (
+        {loading && messages[messages.length - 1]?.role === 'user' && (
           <div className="flex justify-start">
             <div className="bg-gray-100 rounded-xl px-4 py-3">
               <div className="flex gap-1">
@@ -119,7 +124,7 @@ export default function ChatPage() {
           type="text"
           value={input}
           onChange={e => setInput(e.target.value)}
-          placeholder="Ask about a polymer material…"
+          placeholder="Ask about a material…"
           className="flex-1 border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent"
         />
         <button

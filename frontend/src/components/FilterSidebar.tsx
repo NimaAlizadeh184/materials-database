@@ -1,11 +1,24 @@
-import { FilterParams } from '@/lib/api'
+import { Family, FilterParams } from '@/lib/api'
 
 interface Props {
   filters: FilterParams
   onChange: (f: FilterParams) => void
 }
 
-const CATEGORIES = ['thermoplastic', 'thermoset', 'elastomer', 'thermoplastic elastomer', 'biopolymer']
+const FAMILIES: { value: Family | undefined; label: string }[] = [
+  { value: undefined, label: 'All' },
+  { value: 'polymer', label: 'Polymers' },
+  { value: 'metal', label: 'Metals' },
+  { value: 'ceramic', label: 'Ceramics' },
+]
+const CATEGORIES: Record<Family, string[]> = {
+  polymer: ['thermoplastic', 'thermoset', 'elastomer', 'thermoplastic elastomer', 'biopolymer'],
+  metal: [
+    'steel', 'stainless steel', 'cast iron', 'aluminum alloy', 'titanium alloy',
+    'copper alloy', 'nickel alloy', 'refractory metal', 'other metal',
+  ],
+  ceramic: ['oxide ceramic', 'carbide', 'nitride', 'silicate ceramic', 'glass', 'glass ceramic'],
+}
 const TRANSPARENCIES = ['transparent', 'translucent', 'opaque']
 const CHEM_RESISTANCE = ['poor', 'fair', 'good', 'excellent']
 
@@ -46,6 +59,10 @@ function RangeField({
 
 export default function FilterSidebar({ filters, onChange }: Props) {
   const reset = () => onChange({})
+  const { family } = filters
+  // Clear filters that would not make sense (or would be hidden) for the new family.
+  const setFamily = (next: Family | undefined) =>
+    onChange({ ...filters, family: next, category: undefined, tg_min: undefined, tg_max: undefined, transparency: undefined })
 
   return (
     <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
@@ -54,11 +71,32 @@ export default function FilterSidebar({ filters, onChange }: Props) {
         <button onClick={reset} className="text-xs text-brand-600 hover:underline">Reset all</button>
       </div>
 
-      {/* Category */}
+      {/* Family */}
       <div className="mb-5">
+        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Material type</p>
+        <div className="grid grid-cols-2 gap-1.5">
+          {FAMILIES.map(f => (
+            <button
+              key={f.label}
+              onClick={() => setFamily(f.value)}
+              aria-pressed={family === f.value}
+              className={`text-sm px-2 py-1.5 rounded-lg border transition-colors ${
+                family === f.value
+                  ? 'bg-brand-600 text-white border-brand-600'
+                  : 'border-gray-300 text-gray-700 hover:border-brand-500'
+              }`}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Category */}
+      {family && <div className="mb-5">
         <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Category</p>
         <div className="flex flex-col gap-1.5">
-          {CATEGORIES.map(cat => (
+          {CATEGORIES[family].map(cat => (
             <label key={cat} className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
               <input
                 type="radio"
@@ -79,9 +117,11 @@ export default function FilterSidebar({ filters, onChange }: Props) {
             </button>
           )}
         </div>
-      </div>
+      </div>}
 
-      <RangeField label="Glass Transition Temp" minKey="tg_min" maxKey="tg_max" unit="°C" filters={filters} onChange={onChange} />
+      {family !== 'metal' && (
+        <RangeField label="Glass Transition Temp" minKey="tg_min" maxKey="tg_max" unit="°C" filters={filters} onChange={onChange} />
+      )}
       <RangeField label="Density" minKey="density_min" maxKey="density_max" unit="g/cm³" filters={filters} onChange={onChange} />
       <RangeField label="Tensile Strength" minKey="tensile_min" maxKey="tensile_max" unit="MPa" filters={filters} onChange={onChange} />
 
@@ -98,7 +138,7 @@ export default function FilterSidebar({ filters, onChange }: Props) {
       </div>
 
       {/* Transparency */}
-      <div className="mb-5">
+      {family !== 'metal' && <div className="mb-5">
         <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Transparency</p>
         <select
           value={filters.transparency || ''}
@@ -108,7 +148,7 @@ export default function FilterSidebar({ filters, onChange }: Props) {
           <option value="">Any</option>
           {TRANSPARENCIES.map(t => <option key={t} value={t} className="capitalize">{t}</option>)}
         </select>
-      </div>
+      </div>}
 
       {/* Chemical resistance */}
       <div className="mb-1">

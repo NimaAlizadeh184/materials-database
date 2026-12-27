@@ -7,11 +7,13 @@ class MaterialListItem(BaseModel):
     id: int
     name: str
     abbreviation: Optional[str]
+    family: Optional[str]
     category: Optional[str]
     density: Optional[float]
     glass_transition_temp: Optional[float]
     melting_temp: Optional[float]
     tensile_strength: Optional[float]
+    flexural_strength: Optional[float]
     max_service_temp: Optional[float]
     transparency: Optional[str]
     trade_names: Optional[str]
@@ -23,6 +25,7 @@ class MaterialDetail(BaseModel):
     id: int
     name: str
     abbreviation: Optional[str]
+    family: Optional[str]
     category: Optional[str]
     cas_number: Optional[str]
     description: Optional[str]
@@ -31,8 +34,15 @@ class MaterialDetail(BaseModel):
     melting_temp: Optional[float]
     max_service_temp: Optional[float]
     min_service_temp: Optional[float]
+    thermal_conductivity: Optional[float]
+    thermal_expansion: Optional[float]
 
     tensile_strength: Optional[float]
+    yield_strength: Optional[float]
+    flexural_strength: Optional[float]
+    compressive_strength: Optional[float]
+    hardness_vickers: Optional[float]
+    fracture_toughness: Optional[float]
     elongation_at_break: Optional[float]
     youngs_modulus: Optional[float]
     flexural_modulus: Optional[float]

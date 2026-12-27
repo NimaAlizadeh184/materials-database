@@ -1,7 +1,10 @@
 const BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'
 
+export type Family = 'polymer' | 'metal' | 'ceramic'
+
 export interface MaterialListItem {
   id: number
+  family: Family | null
   name: string
   abbreviation: string | null
   category: string | null
@@ -9,6 +12,7 @@ export interface MaterialListItem {
   glass_transition_temp: number | null
   melting_temp: number | null
   tensile_strength: number | null
+  flexural_strength: number | null
   max_service_temp: number | null
   transparency: string | null
   trade_names: string | null
@@ -18,6 +22,12 @@ export interface MaterialDetail extends MaterialListItem {
   cas_number: string | null
   description: string | null
   min_service_temp: number | null
+  thermal_conductivity: number | null
+  thermal_expansion: number | null
+  yield_strength: number | null
+  compressive_strength: number | null
+  hardness_vickers: number | null
+  fracture_toughness: number | null
   elongation_at_break: number | null
   youngs_modulus: number | null
   flexural_modulus: number | null
@@ -33,6 +43,7 @@ export interface MaterialDetail extends MaterialListItem {
 
 export interface FilterParams {
   search?: string
+  family?: Family
   category?: string
   tg_min?: number
   tg_max?: number
@@ -67,12 +78,34 @@ export async function compareMaterials(ids: number[]): Promise<MaterialDetail[]>
   return res.json()
 }
 
-export async function chatWithAI(message: string): Promise<{ reply: string; suggested_material_ids: number[] }> {
-  const res = await fetch(`${BASE}/ai/chat`, {
+type ChatEvent =
+  | { type: 'text'; text: string }
+  | { type: 'done'; suggested_material_ids: number[] }
+  | { type: 'error' }
+
+/** Ask the AI. `onText` is called with each new piece of the reply as it is written. */
+export async function chatWithAI(message: string, onText: (piece: string) => void): Promise<number[]> {
+  const res = await fetch(`${BASE}/ai/chat/stream`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ message }),
   })
-  if (!res.ok) throw new Error('Failed to get AI response')
-  return res.json()
+  if (!res.ok || !res.body) throw new Error('Failed to get AI response')
+
+  const reader = res.body.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ''
+  while (true) {
+    const { done, value } = await reader.read()
+    if (done) throw new Error('AI response ended early')
+    buffer += decoder.decode(value, { stream: true })
+    const lines = buffer.split('\n')
+    buffer = lines.pop() ?? ''
+    for (const line of lines) {
+      const event: ChatEvent = JSON.parse(line)
+      if (event.type === 'text') onText(event.text)
+      else if (event.type === 'done') return event.suggested_material_ids
+      else throw new Error('AI request failed')
+    }
+  }
 }

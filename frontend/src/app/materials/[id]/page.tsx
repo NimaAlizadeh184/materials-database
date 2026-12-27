@@ -65,6 +65,8 @@ export default function MaterialDetailPage() {
                 <PropertyRow label="Melting Temp (Tm)" value={material.melting_temp} unit="°C" />
                 <PropertyRow label="Max Service Temp" value={material.max_service_temp} unit="°C" />
                 <PropertyRow label="Min Service Temp" value={material.min_service_temp} unit="°C" />
+                <PropertyRow label="Thermal Conductivity" value={material.thermal_conductivity} unit="W/m·K" />
+                <PropertyRow label="Thermal Expansion" value={material.thermal_expansion} unit="µm/m·K" />
               </tbody>
             </table>
           </section>
@@ -74,6 +76,11 @@ export default function MaterialDetailPage() {
             <table className="w-full">
               <tbody>
                 <PropertyRow label="Tensile Strength" value={material.tensile_strength} unit="MPa" />
+                <PropertyRow label="Yield Strength" value={material.yield_strength} unit="MPa" />
+                <PropertyRow label="Flexural Strength" value={material.flexural_strength} unit="MPa" />
+                <PropertyRow label="Compressive Strength" value={material.compressive_strength} unit="MPa" />
+                <PropertyRow label="Hardness (Vickers)" value={material.hardness_vickers} unit="HV" />
+                <PropertyRow label="Fracture Toughness" value={material.fracture_toughness} unit="MPa·m½" />
                 <PropertyRow label="Elongation at Break" value={material.elongation_at_break} unit="%" />
                 <PropertyRow label="Young's Modulus" value={material.youngs_modulus} unit="GPa" />
                 <PropertyRow label="Flexural Modulus" value={material.flexural_modulus} unit="GPa" />

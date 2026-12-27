@@ -6,14 +6,22 @@ import { compareMaterials, MaterialDetail } from '@/lib/api'
 import Link from 'next/link'
 
 const ROWS: { label: string; key: keyof MaterialDetail; unit?: string }[] = [
+  { label: 'Type', key: 'family' },
   { label: 'Category', key: 'category' },
   { label: 'Tg (°C)', key: 'glass_transition_temp', unit: '°C' },
   { label: 'Tm (°C)', key: 'melting_temp', unit: '°C' },
   { label: 'Max Service Temp', key: 'max_service_temp', unit: '°C' },
   { label: 'Min Service Temp', key: 'min_service_temp', unit: '°C' },
+  { label: 'Thermal Conductivity', key: 'thermal_conductivity', unit: 'W/m·K' },
+  { label: 'Thermal Expansion', key: 'thermal_expansion', unit: 'µm/m·K' },
   { label: 'Tensile Strength', key: 'tensile_strength', unit: 'MPa' },
+  { label: 'Yield Strength', key: 'yield_strength', unit: 'MPa' },
+  { label: 'Flexural Strength', key: 'flexural_strength', unit: 'MPa' },
+  { label: 'Compressive Strength', key: 'compressive_strength', unit: 'MPa' },
   { label: 'Elongation at Break', key: 'elongation_at_break', unit: '%' },
   { label: "Young's Modulus", key: 'youngs_modulus', unit: 'GPa' },
+  { label: 'Hardness', key: 'hardness_vickers', unit: 'HV' },
+  { label: 'Fracture Toughness', key: 'fracture_toughness', unit: 'MPa·m½' },
   { label: 'Density', key: 'density', unit: 'g/cm³' },
   { label: 'Water Absorption', key: 'water_absorption', unit: '%' },
   { label: 'Chemical Resistance', key: 'chemical_resistance' },
@@ -75,7 +83,7 @@ function CompareContent() {
                 {materials.map(m => {
                   const val = m[row.key]
                   return (
-                    <td key={m.id} className="py-2.5 px-4 text-gray-900 capitalize">
+                    <td key={m.id} className={`py-2.5 px-4 text-gray-900 ${typeof val === 'string' ? 'capitalize' : ''}`}>
                       {val !== null && val !== undefined ? `${val}${row.unit && typeof val === 'number' ? ` ${row.unit}` : ''}` : '—'}
                     </td>
                   )

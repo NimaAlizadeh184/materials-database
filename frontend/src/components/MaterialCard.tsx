@@ -14,6 +14,10 @@ const CATEGORY_COLORS: Record<string, string> = {
   'thermoplastic elastomer': 'bg-purple-100 text-purple-700',
   biopolymer: 'bg-emerald-100 text-emerald-700',
 }
+const FAMILY_COLORS: Record<string, string> = {
+  metal: 'bg-slate-200 text-slate-700',
+  ceramic: 'bg-amber-100 text-amber-800',
+}
 
 function Stat({ label, value, unit }: { label: string; value: number | null; unit: string }) {
   return (
@@ -27,7 +31,7 @@ function Stat({ label, value, unit }: { label: string; value: number | null; uni
 }
 
 export default function MaterialCard({ material, selected, onToggleCompare }: Props) {
-  const categoryColor = CATEGORY_COLORS[material.category ?? ''] || 'bg-gray-100 text-gray-600'
+  const categoryColor = CATEGORY_COLORS[material.category ?? ''] || FAMILY_COLORS[material.family ?? ''] || 'bg-gray-100 text-gray-600'
 
   return (
     <div className={`bg-white rounded-xl border shadow-sm p-5 flex flex-col gap-3 transition-all ${selected ? 'border-brand-500 ring-2 ring-brand-200' : 'border-gray-200 hover:border-brand-300'}`}>
@@ -54,9 +58,17 @@ export default function MaterialCard({ material, selected, onToggleCompare }: Pr
       )}
 
       <div className="grid grid-cols-3 gap-2 border-t border-gray-100 pt-3">
-        <Stat label="Tg" value={material.glass_transition_temp} unit="°C" />
+        {material.family === 'metal' || material.family === 'ceramic' ? (
+          <Stat label="Max temp" value={material.max_service_temp} unit="°C" />
+        ) : (
+          <Stat label="Tg" value={material.glass_transition_temp} unit="°C" />
+        )}
         <Stat label="Density" value={material.density} unit="g/cm³" />
-        <Stat label="Tensile" value={material.tensile_strength} unit="MPa" />
+        {material.family === 'ceramic' ? (
+          <Stat label="Flexural" value={material.flexural_strength} unit="MPa" />
+        ) : (
+          <Stat label="Tensile" value={material.tensile_strength} unit="MPa" />
+        )}
       </div>
 
       <div className="flex items-center justify-between mt-1">

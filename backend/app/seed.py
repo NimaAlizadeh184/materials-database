@@ -1,7 +1,10 @@
-"""Run once to populate the database with common polymers."""
-from app.database import SessionLocal, engine
+"""Populate the database with common polymers, metals and ceramics."""
+from sqlalchemy import inspect, text
+
+from app.database import Base, SessionLocal, engine
 from app.models.material import Material
-from app.database import Base
+from app.seed_ceramics import CERAMICS
+from app.seed_metals import METALS
 
 POLYMERS = [
     # ── Polyolefins ──────────────────────────────────────────────────────────
@@ -446,17 +449,35 @@ POLYMERS = [
 ]
 
 
+MATERIALS = [{"family": "polymer", **p} for p in POLYMERS] + METALS + CERAMICS
+
+
+def _add_missing_columns():
+    """Add columns that are in the model but not yet in an existing database.
+
+    Only ever adds empty columns; never changes or removes anything.
+    """
+    existing = {c["name"] for c in inspect(engine).get_columns(Material.__tablename__)}
+    with engine.begin() as conn:
+        for column in Material.__table__.columns:
+            if column.name not in existing:
+                col_type = column.type.compile(dialect=engine.dialect)
+                conn.execute(text(f"ALTER TABLE {Material.__tablename__} ADD COLUMN {column.name} {col_type}"))
+
+
 def seed():
+    """Add any materials that are not in the database yet. Safe to run repeatedly."""
     Base.metadata.create_all(bind=engine)
+    _add_missing_columns()
     db = SessionLocal()
     try:
-        if db.query(Material).count() > 0:
-            print("Database already seeded. Skipping.")
-            return
-        for data in POLYMERS:
-            db.add(Material(**data))
+        # Rows from before metals and ceramics were added are all polymers.
+        db.query(Material).filter(Material.family.is_(None)).update({"family": "polymer"})
+        existing = {name for (name,) in db.query(Material.name)}
+        new = [Material(**data) for data in MATERIALS if data["name"] not in existing]
+        db.add_all(new)
         db.commit()
-        print(f"Seeded {len(POLYMERS)} polymers.")
+        print(f"Added {len(new)} materials ({len(existing)} already present).")
     finally:
         db.close()
 

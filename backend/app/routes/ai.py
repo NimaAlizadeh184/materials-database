@@ -1,9 +1,13 @@
-from fastapi import APIRouter, Depends
+import json
+
+from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.services.ai import get_ai_recommendation
+from app.models.material import Material
+from app.services.ai import load_materials, stream_recommendation
 
 router = APIRouter(prefix="/ai", tags=["ai"])
 
@@ -17,6 +21,32 @@ class ChatResponse(BaseModel):
     suggested_material_ids: list[int] = []
 
 
+def get_materials(db: Session = Depends(get_db)) -> list[Material]:
+    return load_materials(db)
+
+
 @router.post("/chat", response_model=ChatResponse)
-async def chat(request: ChatRequest, db: Session = Depends(get_db)):
-    return await get_ai_recommendation(request.message, db)
+async def chat(request: ChatRequest, materials: list[Material] = Depends(get_materials)):
+    """The whole reply in one response."""
+    reply = ""
+    async for event in stream_recommendation(request.message, materials):
+        if event["type"] == "text":
+            reply += event["text"]
+        elif event["type"] == "done":
+            return ChatResponse(reply=reply, suggested_material_ids=event["suggested_material_ids"])
+    raise HTTPException(status_code=502, detail="AI request failed")
+
+
+@router.post("/chat/stream")
+async def chat_stream(request: ChatRequest, materials: list[Material] = Depends(get_materials)):
+    """The reply as it is written: one JSON event per line."""
+
+    async def lines():
+        async for event in stream_recommendation(request.message, materials):
+            yield json.dumps(event) + "\n"
+
+    return StreamingResponse(
+        lines(),
+        media_type="application/x-ndjson",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )

@@ -2,8 +2,8 @@ import type { Metadata } from 'next'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'MatBase AI — Polymer Materials Database',
-  description: 'Search, filter, and compare polymer materials with AI-powered recommendations.',
+  title: 'MatBase AI — Materials Database',
+  description: 'Search, filter, and compare polymers, metals and ceramics with AI-powered recommendations.',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
