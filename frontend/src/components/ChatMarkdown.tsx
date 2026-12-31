@@ -24,11 +24,11 @@ const components: Components = {
   td: ({ children }) => <td className="px-3 py-2 border-t border-gray-100 align-top">{children}</td>,
 }
 
-/** Shows an AI answer with its formatting (bold, lists, tables). Raw HTML is never rendered. */
+/** Shows an AI answer with its formatting (bold, lists, tables). Raw HTML and images are never rendered. */
 export default function ChatMarkdown({ text }: { text: string }) {
   return (
     <div className="space-y-3 leading-relaxed">
-      <Markdown remarkPlugins={[remarkGfm]} components={components}>{text}</Markdown>
+      <Markdown remarkPlugins={[remarkGfm]} disallowedElements={['img']} components={components}>{text}</Markdown>
     </div>
   )
 }

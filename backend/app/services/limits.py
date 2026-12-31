@@ -4,13 +4,12 @@ from datetime import date, datetime, timezone
 from threading import Lock
 from typing import Optional
 
-from fastapi import Depends, HTTPException, Request
+from fastapi import HTTPException, Request
 from sqlalchemy import update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.config import settings
-from app.database import get_db
 from app.models.chat_usage import ChatUsage
 
 # Per-visitor counts stay in memory only, so visitor addresses are never stored.
@@ -60,7 +59,7 @@ def _count_total(db: Session, today: date) -> bool:
     return True
 
 
-def check_chat_limits(request: Request, db: Session = Depends(get_db)) -> None:
+def check_chat_limits(request: Request, db: Session) -> None:
     today = datetime.now(timezone.utc).date()
     if not _count_visitor(_visitor(request), today):
         raise HTTPException(429, "You've reached today's limit for AI questions. Please come back tomorrow.")

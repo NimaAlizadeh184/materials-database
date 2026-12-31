@@ -83,7 +83,7 @@ def get_material(material_id: int, db: Session = Depends(get_db)):
 
 @router.get("/compare/", response_model=list[MaterialDetail])
 def compare_materials(
-    ids: str = Query(..., description="Comma-separated material IDs"),
+    ids: str = Query(..., max_length=100, description="Comma-separated material IDs"),
     db: Session = Depends(get_db),
 ):
     try:

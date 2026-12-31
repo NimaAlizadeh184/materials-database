@@ -21,6 +21,17 @@ When answering:
 - Consider all material families unless the user asks about one
 - Explain trade-offs between materials
 - Keep replies focused and reasonably concise; use tables/formatting only when it aids comparison
+
+Accuracy:
+- Take every property value from the database tables. If a value is missing, say so.
+- For "best", "highest", "lowest", ordering, or "above/below a limit", use the RANKINGS lists. They are
+  computed exactly and sorted. Check every entry that meets the user's limits, so none is missed.
+- Settle the selection and its order before you start writing. Never show a list and then correct it,
+  and leave out materials that do not meet the user's criteria.
+- Use the given strength/density and stiffness/density values instead of working them out.
+- "X% lighter" means (heavier - lighter) / heavier. For example, 2.7 against 4.43 g/cm³ is 39% lighter.
+- Every claim, including short notes inside tables, must agree with the numbers you show.
+- If the best option by the numbers is unsuitable (brittle, toxic, hard to make), still name it and say why.
 """
 
 TOOL = {
@@ -59,6 +70,28 @@ FAMILY_COLUMNS = {
         "description", "typical_applications",
     ],
 }
+# Ranked lists worked out here, because the model is unreliable at sorting and calculating.
+# (label, how to get the value, highest first?)
+_STRENGTH_TO_WEIGHT = ("tensile strength/density (specific strength, kN·m/kg)",
+                       lambda m: _ratio(m.tensile_strength, m.density), True)
+_STIFFNESS_TO_WEIGHT = ("youngs_modulus/density (specific stiffness, MN·m/kg)",
+                        lambda m: _ratio(m.youngs_modulus, m.density), True)
+_LIGHTEST = ("density, lowest first (g/cm³)", lambda m: m.density, False)
+_HOTTEST = ("max_service_temp (°C)", lambda m: m.max_service_temp, True)
+_STRONGEST = ("tensile_strength (MPa)", lambda m: m.tensile_strength, True)
+_CONDUCTIVE = ("thermal_conductivity (W/m·K)", lambda m: m.thermal_conductivity, True)
+_LOW_EXPANSION = ("thermal_expansion, lowest first (µm/m·K)", lambda m: m.thermal_expansion, False)
+RANKINGS = {
+    "polymer": [_HOTTEST, _STRONGEST, _STRENGTH_TO_WEIGHT, _LIGHTEST],
+    "metal": [_STRENGTH_TO_WEIGHT, _STIFFNESS_TO_WEIGHT, _STRONGEST, _LIGHTEST, _HOTTEST, _CONDUCTIVE, _LOW_EXPANSION],
+    "ceramic": [
+        _LOW_EXPANSION, _HOTTEST, _CONDUCTIVE, _LIGHTEST,
+        ("fracture_toughness (MPa·m½)", lambda m: m.fracture_toughness, True),
+        ("flexural_strength (MPa)", lambda m: m.flexural_strength, True),
+    ],
+}
+RANKING_LENGTH = 15
+
 UNITS = (
     "Units: temperatures °C, strengths MPa, youngs_modulus GPa, density g/cm³, hardness HV, "
     "fracture_toughness MPa·m½, thermal_conductivity W/m·K, thermal_expansion µm/m·K, elongation %. "
@@ -74,16 +107,32 @@ def _cell(value) -> str:
     return str(value).replace("|", "/")
 
 
+def _ratio(value, density):
+    return value / density if value is not None and density else None
+
+
+def _rankings(family: str, materials: list[Material]) -> list[str]:
+    lines = []
+    for label, value_of, highest_first in RANKINGS[family]:
+        ranked = sorted(
+            ((value_of(m), m) for m in materials if value_of(m) is not None),
+            key=lambda pair: (-pair[0] if highest_first else pair[0], pair[1].id),
+        )
+        shown = ranked[:RANKING_LENGTH]
+        scope = "all with data" if len(shown) == len(ranked) else f"first {len(shown)} of {len(ranked)}"
+        lines.append(f"{label} [{scope}]: " + "; ".join(f"#{m.id} {_cell(m.abbreviation or m.name)} {v:.4g}" for v, m in shown))
+    return lines
+
+
 def _material_tables(materials: list[Material]) -> str:
     """One compact table per family. Far fewer tokens than JSON, so faster and cheaper."""
     parts = [UNITS]
     for family, columns in FAMILY_COLUMNS.items():
+        members = [m for m in materials if (m.family or "polymer") == family]
         parts.append(f"\n{family.upper()}S\n" + "|".join(columns))
-        parts += [
-            "|".join(_cell(getattr(m, c)) for c in columns)
-            for m in materials
-            if (m.family or "polymer") == family
-        ]
+        parts += ["|".join(_cell(getattr(m, c)) for c in columns) for m in members]
+        parts.append(f"RANKINGS, {family}s (#id name value)")
+        parts += _rankings(family, members)
     return "\n".join(parts)
 
 

@@ -28,13 +28,13 @@ Property values are typical room-temperature figures, meant for comparing and sh
 
 ## Run it on your computer
 
-You need Python 3.10–3.12 and Node.js 20.9 or newer.
+You need Python 3.12 and Node.js 20.9 or newer.
 
 Start the API. This uses a simple database file, so there is no database to install:
 
 ```bash
 cd backend
-python3 -m venv .venv
+python3.12 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 DATABASE_URL=sqlite:///matbase.db .venv/bin/uvicorn app.main:app --port 8000
 ```

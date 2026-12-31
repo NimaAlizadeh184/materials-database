@@ -1,6 +1,7 @@
 import json
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
@@ -26,11 +27,17 @@ def get_materials(db: Session = Depends(get_db)) -> list[Material]:
     return load_materials(db)
 
 
-@router.post("/chat", response_model=ChatResponse, dependencies=[Depends(check_chat_limits)])
-async def chat(request: ChatRequest, materials: list[Material] = Depends(get_materials)):
+async def allowed_question(body: ChatRequest, request: Request, db: Session = Depends(get_db)) -> str:
+    # Runs only once the question is known to be valid, so junk requests can't use up the daily limit.
+    await run_in_threadpool(check_chat_limits, request, db)
+    return body.message
+
+
+@router.post("/chat", response_model=ChatResponse)
+async def chat(question: str = Depends(allowed_question), materials: list[Material] = Depends(get_materials)):
     """The whole reply in one response."""
     reply = ""
-    async for event in stream_recommendation(request.message, materials):
+    async for event in stream_recommendation(question, materials):
         if event["type"] == "text":
             reply += event["text"]
         elif event["type"] == "done":
@@ -38,12 +45,12 @@ async def chat(request: ChatRequest, materials: list[Material] = Depends(get_mat
     raise HTTPException(status_code=502, detail="AI request failed")
 
 
-@router.post("/chat/stream", dependencies=[Depends(check_chat_limits)])
-async def chat_stream(request: ChatRequest, materials: list[Material] = Depends(get_materials)):
+@router.post("/chat/stream")
+async def chat_stream(question: str = Depends(allowed_question), materials: list[Material] = Depends(get_materials)):
     """The reply as it is written: one JSON event per line."""
 
     async def lines():
-        async for event in stream_recommendation(request.message, materials):
+        async for event in stream_recommendation(question, materials):
             yield json.dumps(event) + "\n"
 
     return StreamingResponse(
