@@ -1,4 +1,3 @@
-import json
 from collections.abc import AsyncIterator
 
 import anthropic
@@ -36,6 +35,7 @@ Accuracy:
 - Keep size and weight apart. For the same tensile load, the cross-section needed scales with 1/strength and the
   weight with density/strength. For the same stretch, cross-section scales with 1/youngs_modulus. For example,
   three times the strength needs one third of the cross-section, however heavy the material is.
+  Specific strength compares weight only: never use its ratio for cross-section, thickness or size.
   Bending depends on shape as well, so do not apply these ratios to bending.
 - Similar stiffness/density means similar weight for the same stretch, not similar size.
 - Thermal shock means sudden temperature change. Very low expansion is the main protection, so fused silica and
@@ -52,14 +52,15 @@ TOOL = {
     "input_schema": {
         "type": "object",
         "properties": {
-            "reply": {"type": "string", "description": "The text response, markdown supported"},
+            # The ids come first so that a long reply cut off at MAX_TOKENS can't lose them.
             "suggested_material_ids": {
                 "type": "array",
                 "items": {"type": "integer"},
-                "description": "IDs of materials from the database that are relevant (empty if none)",
+                "description": "Write this first. IDs of the materials the reply will recommend (empty if none)",
             },
+            "reply": {"type": "string", "description": "The text response, markdown supported"},
         },
-        "required": ["reply", "suggested_material_ids"],
+        "required": ["suggested_material_ids", "reply"],
     },
 }
 
@@ -82,9 +83,9 @@ FAMILY_COLUMNS = {
 }
 # Ranked lists worked out here, because the model is unreliable at sorting and calculating.
 # (label, how to get the value, highest first?)
-_STRENGTH_TO_WEIGHT = ("tensile strength/density (specific strength, kN·m/kg)",
+_STRENGTH_TO_WEIGHT = ("tensile strength/density (specific strength, kN·m/kg; compares weight, not size)",
                        lambda m: _ratio(m.tensile_strength, m.density), True)
-_STIFFNESS_TO_WEIGHT = ("youngs_modulus/density (specific stiffness, MN·m/kg)",
+_STIFFNESS_TO_WEIGHT = ("youngs_modulus/density (specific stiffness, MN·m/kg; compares weight, not size)",
                         lambda m: _ratio(m.youngs_modulus, m.density), True)
 _LIGHTEST = ("density, lowest first (g/cm³)", lambda m: m.density, False)
 _HOTTEST = ("max_service_temp (°C)", lambda m: m.max_service_temp, True)
@@ -213,8 +214,8 @@ async def stream_recommendation(message: str, materials: list[Material]) -> Asyn
         return
 
     try:
-        ids = json.loads(raw).get("suggested_material_ids")
+        ids = jiter.from_json(raw.encode(), partial_mode="trailing-strings").get("suggested_material_ids")
     except ValueError:
-        ids = None  # reply hit the length limit before the ids were written
+        ids = None
     ids = ids if isinstance(ids, list) else []
     yield {"type": "done", "suggested_material_ids": [i for i in ids if i in known_ids]}
