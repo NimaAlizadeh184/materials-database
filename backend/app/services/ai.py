@@ -31,6 +31,16 @@ Accuracy:
 - Use the given strength/density and stiffness/density values instead of working them out.
 - "X% lighter" means (heavier - lighter) / heavier. For example, 2.7 against 4.43 g/cm³ is 39% lighter.
 - Every claim, including short notes inside tables, must agree with the numbers you show.
+- Before writing "highest", "toughest", "strongest" or similar, check the ranking for that property. If other
+  materials rank above it, say "among the highest" or name the group you mean, such as "of these five".
+- Keep size and weight apart. For the same tensile load, the cross-section needed scales with 1/strength and the
+  weight with density/strength. For the same stretch, cross-section scales with 1/youngs_modulus. For example,
+  three times the strength needs one third of the cross-section, however heavy the material is.
+  Bending depends on shape as well, so do not apply these ratios to bending.
+- Similar stiffness/density means similar weight for the same stretch, not similar size.
+- Thermal shock means sudden temperature change. Very low expansion is the main protection, so fused silica and
+  near-zero-expansion glass ceramics survive it well despite low toughness. High conductivity, strength and
+  toughness also help. Respect each material's max_service_temp.
 - If the best option by the numbers is unsuitable (brittle, toxic, hard to make), still name it and say why.
 """
 
