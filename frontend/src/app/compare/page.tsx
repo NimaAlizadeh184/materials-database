@@ -1,6 +1,6 @@
 'use client'
 
-import { Suspense, useEffect, useState } from 'react'
+import { Fragment, Suspense, useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { compareMaterials, MaterialDetail } from '@/lib/api'
 import Link from 'next/link'
@@ -60,17 +60,18 @@ function CompareContent() {
       <h1 className="text-2xl font-bold text-gray-900 mb-6">Compare Materials</h1>
 
       <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-x-auto">
-        <table className="w-full text-sm">
+        {/* On phones each property name sits on its own line above the values, so three materials fit. */}
+        <table className="w-full table-fixed text-xs sm:table-auto sm:text-sm">
           <thead>
             <tr className="border-b border-gray-200 bg-gray-50">
-              <th className="text-left py-3 px-4 text-gray-500 font-medium w-48">Property</th>
+              <th className="hidden sm:table-cell text-left py-3 px-4 text-gray-500 font-medium w-48">Property</th>
               {materials.map(m => (
-                <th key={m.id} className="text-left py-3 px-4 text-gray-900 font-semibold">
+                <th key={m.id} className="text-left align-top sm:align-middle py-3 px-3 sm:px-4 text-gray-900 font-semibold break-words sm:break-normal">
                   <Link href={`/materials/${m.id}`} className="hover:text-brand-600">
                     {m.name}
                   </Link>
                   {m.abbreviation && (
-                    <span className="ml-2 text-xs font-mono text-gray-400">{m.abbreviation}</span>
+                    <span className="block sm:inline sm:ml-2 text-xs font-mono text-gray-400">{m.abbreviation}</span>
                   )}
                 </th>
               ))}
@@ -78,17 +79,22 @@ function CompareContent() {
           </thead>
           <tbody>
             {ROWS.map(row => (
-              <tr key={row.key} className="border-t border-gray-100 hover:bg-gray-50">
-                <td className="py-2.5 px-4 text-gray-500">{row.label}</td>
+              <Fragment key={row.key}>
+              <tr className="sm:hidden border-t border-gray-100">
+                <th colSpan={materials.length} className="pt-2.5 px-3 text-left font-medium text-gray-500">{row.label}</th>
+              </tr>
+              <tr className="sm:border-t border-gray-100 sm:hover:bg-gray-50">
+                <td className="hidden sm:table-cell py-2.5 px-4 text-gray-500">{row.label}</td>
                 {materials.map(m => {
                   const val = m[row.key]
                   return (
-                    <td key={m.id} className={`py-2.5 px-4 text-gray-900 ${typeof val === 'string' ? 'capitalize' : ''}`}>
+                    <td key={m.id} className={`align-top sm:align-middle pt-0.5 pb-2.5 px-3 sm:py-2.5 sm:px-4 break-words sm:break-normal text-gray-900 ${typeof val === 'string' ? 'capitalize' : ''}`}>
                       {val !== null && val !== undefined ? `${val}${row.unit && typeof val === 'number' ? ` ${row.unit}` : ''}` : '—'}
                     </td>
                   )
                 })}
               </tr>
+              </Fragment>
             ))}
           </tbody>
         </table>

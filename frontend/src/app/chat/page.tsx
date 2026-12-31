@@ -55,13 +55,13 @@ export default function ChatPage() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto flex flex-col h-[calc(100vh-120px)]">
+    <div className="max-w-3xl mx-auto flex flex-col h-[calc(100dvh-120px)]">
       <h1 className="text-2xl font-bold text-gray-900 mb-2">AI Materials Assistant</h1>
       <p className="text-sm text-gray-500 mb-4">
         Ask anything about polymers, metals and ceramics — selection, comparison, applications, properties.
       </p>
 
-      <div className="flex-1 overflow-y-auto bg-white rounded-xl border border-gray-200 shadow-sm p-6 flex flex-col gap-4">
+      <div className="flex-1 overflow-y-auto bg-white rounded-xl border border-gray-200 shadow-sm p-4 sm:p-6 flex flex-col gap-4">
         {messages.length === 0 && (
           <div className="flex-1 flex flex-col items-center justify-center gap-4">
             <p className="text-gray-400 text-sm">Try one of these:</p>
@@ -128,7 +128,7 @@ export default function ChatPage() {
           onChange={e => setInput(e.target.value)}
           placeholder="Ask about a material…"
           maxLength={1000}
-          className="flex-1 border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent"
+          className="flex-1 min-w-0 border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent"
         />
         <button
           type="submit"

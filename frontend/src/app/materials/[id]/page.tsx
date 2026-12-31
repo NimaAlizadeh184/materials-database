@@ -33,8 +33,8 @@ export default function MaterialDetailPage() {
     <div className="max-w-4xl mx-auto">
       <Link href="/" className="text-sm text-brand-600 hover:underline mb-4 inline-block">← Back to search</Link>
 
-      <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-8">
-        <div className="flex items-start justify-between mb-2">
+      <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-5 sm:p-8">
+        <div className="flex flex-wrap items-start justify-between gap-2 sm:flex-nowrap mb-2">
           <div>
             <h1 className="text-2xl font-bold text-gray-900">{material.name}</h1>
             {material.abbreviation && (

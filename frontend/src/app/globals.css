@@ -1,3 +1,10 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* iPhones zoom the page in when a text box smaller than 16px is tapped. */
+@media (max-width: 639px) {
+  input, select {
+    font-size: 16px !important;
+  }
+}

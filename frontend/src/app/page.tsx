@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
+import { SlidersHorizontal } from 'lucide-react'
 import { fetchMaterials, MaterialListItem, FilterParams } from '@/lib/api'
 import FilterSidebar from '@/components/FilterSidebar'
 import MaterialCard from '@/components/MaterialCard'
@@ -11,6 +12,7 @@ export default function HomePage() {
   const [filters, setFilters] = useState<FilterParams>({})
   const [loading, setLoading] = useState(true)
   const [compareIds, setCompareIds] = useState<number[]>([])
+  const [filtersOpen, setFiltersOpen] = useState(false) // small screens only; always shown on desktop
 
   const load = useCallback(async (params: FilterParams) => {
     setLoading(true)
@@ -30,14 +32,27 @@ export default function HomePage() {
     )
   }
 
+  const activeFilters = Object.entries(filters).filter(([key, value]) => key !== 'search' && value !== undefined).length
+
   return (
-    <div className="flex gap-8">
-      <aside className="w-64 shrink-0">
-        <FilterSidebar filters={filters} onChange={setFilters} />
+    <div className="flex flex-col gap-4 lg:flex-row lg:gap-8">
+      <aside className="lg:w-64 lg:shrink-0">
+        <button
+          onClick={() => setFiltersOpen(open => !open)}
+          aria-expanded={filtersOpen}
+          aria-controls="filters"
+          className="lg:hidden w-full flex items-center justify-center gap-2 bg-white border border-gray-300 rounded-xl px-4 py-2.5 text-sm font-medium text-gray-700"
+        >
+          <SlidersHorizontal className="w-4 h-4" />
+          {filtersOpen ? 'Hide filters' : 'Show filters'}{activeFilters > 0 && ` (${activeFilters} on)`}
+        </button>
+        <div id="filters" className={`${filtersOpen ? 'mt-3' : 'hidden'} lg:mt-0 lg:block`}>
+          <FilterSidebar filters={filters} onChange={setFilters} />
+        </div>
       </aside>
 
       <div className="flex-1 min-w-0">
-        <div className="mb-6">
+        <div className="mb-4 lg:mb-6">
           <SearchBar
             value={filters.search || ''}
             onChange={search => setFilters(f => ({ ...f, search }))}
@@ -45,7 +60,7 @@ export default function HomePage() {
         </div>
 
         {compareIds.length > 0 && (
-          <div className="mb-4 flex items-center gap-3 bg-brand-50 border border-brand-200 rounded-lg px-4 py-3">
+          <div className="mb-4 flex flex-wrap items-center gap-3 bg-brand-50 border border-brand-200 rounded-lg px-4 py-3">
             <span className="text-sm font-medium text-brand-700">
               {compareIds.length} material{compareIds.length > 1 ? 's' : ''} selected for comparison
             </span>
