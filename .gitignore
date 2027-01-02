@@ -9,7 +9,5 @@ node_modules/
 *.db
 *.tsbuildinfo
 
-# Claude: share only the sync files
-.claude/*
-!.claude/sync.sh
-!.claude/settings.json
+# Claude settings stay on this computer
+.claude/
