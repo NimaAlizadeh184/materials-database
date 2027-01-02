@@ -13,3 +13,9 @@ The owner works from a phone (cloud chats) and a MacBook Pro (this folder), one 
 ## Naming chats
 
 If you can rename the chat, name it `Materials Database (phone): topic` in a cloud chat and `Materials Database (MacBook Pro): topic` on the MacBook. Keep the topic to a few words.
+
+## Working with the owner
+
+- Before anything that could cost money (paid services, trials, paid API keys, hosting, usage charges), say what it is and how much, and wait for an OK. If you can't tell whether it costs money, say so.
+- Cloud chats start from `main`, which may not have the newest work. Before changing anything, run `git fetch` and look for recent branches that are ahead of `main`. If there is one, tell the owner in one plain sentence and ask whether to continue from it.
+- When you report what you did or found, end with a "Quick summary": short bullets in plain words for Done, Not done yet, Important, and You need to do. Leave out empty ones. Put any questions for the owner after it, as the very last thing, numbered if there is more than one. Skip the summary for one-line answers.
